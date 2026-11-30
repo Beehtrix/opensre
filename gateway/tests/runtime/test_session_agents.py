@@ -339,6 +339,44 @@ def test_same_session_turns_do_not_interleave(monkeypatch: pytest.MonkeyPatch) -
     assert order.index("first-exit") < order.index("second-enter"), order
 
 
+def test_drop_session_mid_turn_keeps_the_lock_serializing_the_next_turn(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Dropping a session while its turn runs must not let the next turn overlap it."""
+    import threading
+
+    pool = _fake_agent_pool(monkeypatch)
+    session_id = "drop-mid-turn"
+    first_inside = threading.Event()
+    release_first = threading.Event()
+    second_entered = threading.Event()
+
+    def _first() -> None:
+        with pool._lock_for(session_id):
+            first_inside.set()
+            release_first.wait(timeout=5)
+
+    def _second() -> None:
+        with pool._lock_for(session_id):
+            second_entered.set()
+
+    first = threading.Thread(target=_first)
+    first.start()
+    assert first_inside.wait(timeout=5)
+
+    pool.drop_session(session_id)
+    second = threading.Thread(target=_second)
+    second.start()
+
+    overlapped = second_entered.wait(timeout=0.2)
+    release_first.set()
+    first.join(timeout=5)
+    second.join(timeout=5)
+
+    assert not overlapped
+    assert second_entered.is_set()
+
+
 def test_pool_waits_for_a_session_lease_held_by_another_host(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
