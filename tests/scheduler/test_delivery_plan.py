@@ -177,6 +177,20 @@ class TestOnlyFilter:
         assert [(t.provider, t.chat_id) for t in plan.targets] == [(Provider.TELEGRAM, "-100")]
         assert plan.fanned_out is True
 
+    def test_retry_matches_a_secondary_destination_by_its_configured_key(self) -> None:
+        """A secondary channel with no chat id of its own must not inherit the primary's."""
+        task = _task(
+            provider=Provider.TELEGRAM,
+            chat_id="-100",
+            params={LOOP_CHANNELS_PARAM: "telegram,discord"},
+        )
+        assert (Provider.DISCORD, "") in configured_target_keys(task)
+
+        plan = resolve_delivery_plan(task, only=frozenset({(Provider.DISCORD, "")}))
+
+        assert plan.error == ""
+        assert [(t.provider, t.chat_id) for t in plan.targets] == [(Provider.DISCORD, "")]
+
     def test_only_matching_nothing_is_an_explicit_error_not_a_full_send(self) -> None:
         task = _task(provider=Provider.SLACK, chat_id="C123")
 
