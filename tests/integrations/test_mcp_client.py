@@ -78,6 +78,31 @@ def _session_options() -> mcp_client.McpSessionOptions:
     }
 
 
+class _PagedToolsSession:
+    def __init__(self) -> None:
+        self.cursors: list[str | None] = []
+
+    async def list_tools(
+        self, *, params: types.PaginatedRequestParams | None = None
+    ) -> _ListToolsResult:
+        cursor = params.cursor if params is not None else None
+        self.cursors.append(cursor)
+        if cursor is None:
+            return _ListToolsResult(
+                tools=[types.Tool(name="ping", input_schema={})], next_cursor="p2"
+            )
+        return _ListToolsResult(tools=[types.Tool(name="search", input_schema={})])
+
+
+def test_list_all_tools_on_session_follows_next_cursor() -> None:
+    session = _PagedToolsSession()
+
+    tools = asyncio.run(mcp_client.list_all_tools_on_session(cast(Any, session)))
+
+    assert [tool.name for tool in tools] == ["ping", "search"]
+    assert session.cursors == [None, "p2"]
+
+
 def test_shared_client_normalizes_list_and_tool_results(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(mcp_client, "open_mcp_session", _open_session)
 

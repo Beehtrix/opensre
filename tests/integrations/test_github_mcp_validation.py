@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 from http import HTTPStatus
 from typing import Any
@@ -37,6 +38,7 @@ def _patch_fake_session(
 
         tools_dicts = list_fn(config)
         list_result = MagicMock()
+        list_result.next_cursor = None
         list_result.tools = [
             mcp_types.Tool(
                 name=str(t["name"]),
@@ -1037,3 +1039,36 @@ async def test_open_session_accepts_legacy_two_stream_transport(
     async with github_mcp_module._open_github_mcp_session(config) as session:
         assert session is opened[0]
         session.initialize.assert_awaited_once()
+
+
+def test_validate_github_mcp_config_reads_tools_from_every_list_page() -> None:
+    """Required tools on a later ``tools/list`` page must count as exposed."""
+    page_one = [name for name in github_mcp_module.REQUIRED_SOURCE_TOOLS if name != "search_code"]
+    page_two = ["search_code", "get_me"]
+
+    async def _list_tools(
+        *, params: mcp_types.PaginatedRequestParams | None = None
+    ) -> mcp_types.ListToolsResult:
+        if params is None or params.cursor is None:
+            return mcp_types.ListToolsResult(
+                tools=[mcp_types.Tool(name=name, input_schema={}) for name in page_one],
+                next_cursor="page-2",
+            )
+        return mcp_types.ListToolsResult(
+            tools=[mcp_types.Tool(name=name, input_schema={}) for name in page_two],
+        )
+
+    session = MagicMock()
+    session.list_tools = AsyncMock(side_effect=_list_tools)
+    session.call_tool = AsyncMock(
+        return_value=mcp_types.CallToolResult(
+            is_error=True,
+            content=[mcp_types.TextContent(type="text", text="bad credentials")],
+        )
+    )
+
+    result = asyncio.run(github_mcp_module._validate_github_mcp_config_async(session))
+
+    assert session.list_tools.await_count == 2
+    assert "search_code" in result.tool_names
+    assert result.failure_category == "authentication"
