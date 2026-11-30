@@ -109,9 +109,10 @@ Python the agent writes runs in a restricted subprocess, after you approve it:
 | **Ctrl+C** twice within 2s | Exit the REPL (prints `/resume` hint) |
 | **Ctrl+D** | Exit when the prompt is empty and nothing is running (same resume hint as `/exit`) |
 
-Every launch asks what you want to do: analyze a repository, keep CI/CD healthy
-automatically, or open the shell. Keeping CI/CD healthy then asks for a local
-repair, one repair in OpenSRE Cloud, or Slack. A local or cloud repair asks
+The first launch on a machine normally asks what you want to do: keep CI/CD
+healthy automatically, analyze a repository's CI performance, or open the shell.
+Keeping CI/CD healthy then asks for a local repair, one repair in OpenSRE Cloud,
+or Slack. A local or cloud repair asks
 next for permission to create one private demo repository
 (`owner/opensre-ci-repair-demo-` plus four characters when your GitHub login
 is saved). Declining leaves the later repository or pull-request picker.
@@ -136,7 +137,7 @@ the total is best-effort and can decrease after restarting if a save failed.
 | `/?` | Shortcut for `/help` |
 | `/exit` | Leave the interactive shell |
 | `/quit` | Alias for `/exit` |
-| `/demo` | Open the guided demo picker (CI/CD analysis, reliability agent, managed service, Slack) |
+| `/demo` | Open the guided startup menu (keep CI/CD healthy automatically, analyze a repository's CI performance) |
 
 ### Session
 
@@ -1487,7 +1488,7 @@ Compound requests ("health then integrations") execute as an ordered sequence of
 /model show
 ```
 
-Run `opensre` to sign in before this workflow is reachable. Every launch opens the demo picker; choose **E** or press Escape to continue to the prompt, or run `opensre --skip-onboarding` to bypass it. The recommended option analyzes CI/CD performance; see [CI/CD analytics demo](/cicd/cicd-analytics-demo).
+Run `opensre` to sign in before this workflow is reachable. The first launch on a machine normally opens the startup menu; choose **C** or press Escape to continue to the prompt, or run `opensre --skip-onboarding` to bypass it. The recommended option keeps CI/CD healthy automatically; analyzing a repository's CI performance is **B**. See [CI/CD analytics demo](/cicd/cicd-analytics-demo).
 
 ### Incident triage (local)
 
@@ -1557,7 +1558,7 @@ Continue chatting, then optionally:
 
 <Accordion title="/demo">
 
-Open the demo picker that every launch shows: CI/CD analysis of a repository on this machine (recommended), the recurring CI/CD reliability agent, remote CI/CD repairs, or Slack setup. Menus need an interactive terminal.
+Open the startup menu: keep CI/CD healthy automatically (recommended; a continuous local repair, one cloud repair, or Slack), or analyze a repository's CI performance on this machine. Menus need an interactive terminal.
 
 ```text
 /demo

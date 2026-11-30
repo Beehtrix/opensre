@@ -5,14 +5,15 @@ description: "See how reliable your CI is and how much developer time it costs, 
 
 ## Overview
 
-On every interactive launch OpenSRE asks which demo to run. The recommended
-option analyzes a real repository from your machine and reports CI/CD
-reliability KPIs, including the developer time lost to unreliable CI. That
-analysis is read-only and takes a couple of minutes.
+An interactive launch normally asks once per machine what OpenSRE should do
+first. Choosing **B**, to analyze a repository's CI performance, reads a real
+repository from your machine and reports CI/CD reliability KPIs, including the
+developer time lost to unreliable CI. That analysis is read-only and takes a
+couple of minutes.
 
-The other choices set up a recurring CI/CD agent, show the upcoming managed
-service, or connect Slack. Press Escape to skip, or use the custom-answer row
-to type a different request.
+The recommended first choice keeps CI/CD healthy automatically: a continuous
+local repair, one repair in OpenSRE Cloud, or a Slack hand-off. Press Escape to
+skip, or use the custom-answer row to type a different request.
 
 Run it again at any time with `/demo`, or by asking:
 

@@ -29,8 +29,9 @@ curl -fsSL https://install.opensre.com | bash -s -- -dc
 opensre
 ```
 
-The browser sign-in activates the account-hosted model. GitHub and production
-systems are still optional integrations; account sign-in does not connect them.
+The browser sign-in activates the account-hosted model. Interactive startup asks for a
+GitHub connection before it opens the shell. Production systems are still
+optional integrations, and account sign-in does not connect them.
 
 ## 4) Manage the organization gateway
 
@@ -45,8 +46,10 @@ chat integrations remain stopped until an admin starts it again. See
 
 ## 5) Configure integrations locally
 
-Organization-wide hosted connectors are not available in the current CLI
-release. Configure the integrations an engineer or self-hosted gateway needs on
+A signed-in laptop also loads the integration connections its account is
+authorized for. Those connections take precedence over local configuration for
+the same service. Signing in does not create integrations. Configure any other
+service an engineer or self-hosted gateway needs, and local-only services, on
 that machine:
 
 ```bash
